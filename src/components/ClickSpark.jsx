@@ -12,7 +12,7 @@ const ClickSpark = ({
 }) => {
   const canvasRef = useRef(null);
   const sparksRef = useRef([]);
-  const startTimeRef = useRef(null);
+  const animIdRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -52,13 +52,15 @@ const ClickSpark = ({
     [easing]
   );
 
-  useEffect(() => {
+  // ✅ FIX: Only run the RAF loop when sparks are actually active
+  const startLoop = useCallback(() => {
+    if (animIdRef.current) return; // already running
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    let animationId;
+
     const draw = timestamp => {
-      if (!startTimeRef.current) startTimeRef.current = timestamp;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       sparksRef.current = sparksRef.current.filter(spark => {
         const elapsed = timestamp - spark.startTime;
@@ -79,11 +81,27 @@ const ClickSpark = ({
         ctx.stroke();
         return true;
       });
-      animationId = requestAnimationFrame(draw);
+
+      if (sparksRef.current.length > 0) {
+        animIdRef.current = requestAnimationFrame(draw);
+      } else {
+        // No more sparks — stop the loop entirely
+        animIdRef.current = null;
+      }
     };
-    animationId = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(animationId);
-  }, [sparkColor, sparkSize, sparkRadius, sparkCount, duration, easeFunc, extraScale]);
+
+    animIdRef.current = requestAnimationFrame(draw);
+  }, [sparkColor, sparkSize, sparkRadius, duration, easeFunc, extraScale]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (animIdRef.current) {
+        cancelAnimationFrame(animIdRef.current);
+        animIdRef.current = null;
+      }
+    };
+  }, []);
 
   const handleClick = e => {
     const canvas = canvasRef.current;
@@ -98,6 +116,7 @@ const ClickSpark = ({
       startTime: now
     }));
     sparksRef.current.push(...newSparks);
+    startLoop(); // kick off the loop only when needed
   };
 
   return (

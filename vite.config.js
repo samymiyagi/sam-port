@@ -3,10 +3,10 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({  
   plugins: [react()],
-  base: '/sam-port',
+  base: process.env.VERCEL ? '/' : '/sam-port',
   assetsInclude: ['**/*.glb'],
   server: {
-    host: true,    // ← allows access from other devices
+    host: true,
     port: 5173,
   }
 })

@@ -18,7 +18,7 @@ export default function Hero() {
         pointerEvents: 'none',  // ← outer div blocks nothing
       }}>
         <div style={{ pointerEvents: 'auto', width: '100%', height: '100%' }}>
-          <Lanyard position={[0, 0, 35]} gravity={[0, -40, 0]} fov={8} />
+          {/*<Lanyard position={[0, 0, 35]} gravity={[0, -40, 0]} fov={8} />*/}
         </div>
 </div>
 
@@ -35,7 +35,7 @@ export default function Hero() {
     zIndex: 1,
   }}>
           <div style={{ pointerEvents: 'auto', width: '100%', height: '100%' }}>
-            <Lanyard position={[0, 0, 28]} gravity={[0, -40, 0]} fov={30} />
+            {/*<Lanyard position={[0, 0, 28]} gravity={[0, -40, 0]} fov={30} />*/}
           </div>
         </div>
       </div>

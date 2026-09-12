@@ -10,9 +10,7 @@ function Model({ url, scale = 1, offsetX = 0, offsetY = 0, roughness = 1, metaln
   const { actions, names } = useAnimations(animations, ref);
 
   useEffect(() => {
-    // Play all animations (or just the first one)
     names.forEach((name) => actions[name]?.play());
-    // Or to play just the first: actions[names[0]]?.play();
   }, [actions, names]);
 
   useEffect(() => {
@@ -26,7 +24,6 @@ function Model({ url, scale = 1, offsetX = 0, offsetY = 0, roughness = 1, metaln
         });
       }
     });
-
     if (!ref.current) return;
     const box = new THREE.Box3().setFromObject(ref.current);
     const centre = new THREE.Vector3();
@@ -41,10 +38,9 @@ function Model({ url, scale = 1, offsetX = 0, offsetY = 0, roughness = 1, metaln
   );
 }
 
-function Scene({ url, modelScale, offsetX, offsetY, roughness, metalness }) {
+function Scene({ url, modelScale, offsetX, offsetY, roughness, metalness, paused }) {
   const groupRef = useRef();
   const { gl } = useThree();
-
   const dragging = useRef(false);
   const prev = useRef({ x: 0, y: 0 });
   const rotY = useRef(0);
@@ -57,26 +53,20 @@ function Scene({ url, modelScale, offsetX, offsetY, roughness, metalness }) {
     const onDown = (e) => {
       dragging.current = true;
       prev.current = { x: e.clientX ?? e.touches?.[0]?.clientX, y: e.clientY ?? e.touches?.[0]?.clientY };
-      velY.current = 0;
-      velX.current = 0;
+      velY.current = 0; velX.current = 0;
       canvas.style.cursor = 'grabbing';
     };
     const onMove = (e) => {
       if (!dragging.current) return;
       const x = e.clientX ?? e.touches?.[0]?.clientX;
       const y = e.clientY ?? e.touches?.[0]?.clientY;
-      const dx = x - prev.current.x;
-      const dy = y - prev.current.y;
-      velY.current = dx * 0.012;
-      velX.current = dy * 0.008;
+      velY.current = (x - prev.current.x) * 0.012;
+      velX.current = (y - prev.current.y) * 0.008;
       rotY.current += velY.current;
       rotX.current = THREE.MathUtils.clamp(rotX.current + velX.current, -0.6, 0.6);
       prev.current = { x, y };
     };
-    const onUp = () => {
-      dragging.current = false;
-      canvas.style.cursor = 'grab';
-    };
+    const onUp = () => { dragging.current = false; canvas.style.cursor = 'grab'; };
     canvas.addEventListener('mousedown', onDown);
     canvas.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
@@ -95,12 +85,11 @@ function Scene({ url, modelScale, offsetX, offsetY, roughness, metalness }) {
   }, [gl]);
 
   useFrame((_, delta) => {
-    if (!groupRef.current) return;
+    if (!groupRef.current || paused) return;
+    const safeDelta = Math.min(delta, 1 / 30);
     if (!dragging.current) {
-      rotY.current += delta * 0.4;
+      rotY.current += safeDelta * 0.4;
       rotX.current += (0 - rotX.current) * 0.06;
-      velY.current *= 0.92;
-      velX.current *= 0.92;
     }
     groupRef.current.rotation.y = rotY.current;
     groupRef.current.rotation.x = rotX.current;
@@ -109,14 +98,7 @@ function Scene({ url, modelScale, offsetX, offsetY, roughness, metalness }) {
   return (
     <group ref={groupRef}>
       <Suspense fallback={null}>
-        <Model
-          url={url}
-          scale={modelScale}
-          offsetX={offsetX}
-          offsetY={offsetY}
-          roughness={roughness}
-          metalness={metalness}
-        />
+        <Model url={url} scale={modelScale} offsetX={offsetX} offsetY={offsetY} roughness={roughness} metalness={metalness} />
       </Suspense>
     </group>
   );
@@ -125,11 +107,8 @@ function Scene({ url, modelScale, offsetX, offsetY, roughness, metalness }) {
 function Loader() {
   return (
     <div style={{
-      position: 'absolute', inset: 0,
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'transparent',
-      fontFamily: 'var(--mono)', fontSize: '0.7rem',
-      color: 'var(--accent)', letterSpacing: '0.1em',
+      position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontFamily: 'var(--mono)', fontSize: '0.7rem', color: 'var(--accent)', letterSpacing: '0.1em',
     }}>
       LOADING...
     </div>
@@ -137,30 +116,40 @@ function Loader() {
 }
 
 export default function ModelViewer({
-  url,
-  modelScale = 1,
-  cameraZ = 3,
-  offsetX = 0,
-  offsetY = 0,
-  envPreset = 'apartment',
-  envIntensity = 2.5,
-  exposure = 1.0,
-  roughness = 1,
-  metalness = 0,
+  url, modelScale = 1, cameraZ = 3, offsetX = 0, offsetY = 0,
+  envPreset = 'apartment', envIntensity = 2.5, exposure = 1.0,
+  roughness = 1, metalness = 0,
 }) {
   const [ready, setReady] = useState(false);
+  const [inView, setInView] = useState(false); // ✅ FIX: pause when off-screen
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+    <div ref={wrapRef} style={{ position: 'relative', width: '100%', height: '100%' }}>
       {!ready && <Loader />}
       <Canvas
         style={{ width: '100%', height: '100%', touchAction: 'none' }}
         camera={{ position: [0, 0, cameraZ], fov: 40 }}
+        dpr={[1, 1.5]}
+        // ✅ FIX: "demand" when off-screen, "always" when visible
+        frameloop={inView ? 'always' : 'demand'}
         gl={{
           alpha: true,
-          antialias: true,
+          antialias: false,
           toneMapping: THREE.NeutralToneMapping,
           toneMappingExposure: exposure,
+          powerPreference: 'high-performance',
         }}
         onCreated={() => setReady(true)}
       >
@@ -171,27 +160,18 @@ export default function ModelViewer({
           offsetY={offsetY}
           roughness={roughness}
           metalness={metalness}
+          paused={!inView}
         />
-        <Environment
-          preset={envPreset}
-          environmentIntensity={envIntensity}
-          backgroundBlurriness={1}
-        />
-        <ContactShadows
-          position={[0, -1.5, 0]}
-          opacity={0.3}
-          scale={6}
-          blur={2.5}
-          far={3}
-        />
+        <Environment preset={envPreset} environmentIntensity={envIntensity} backgroundBlurriness={1} />
+        <ContactShadows position={[0, -1.5, 0]} opacity={0.3} scale={6} blur={2.5} far={3} />
       </Canvas>
-     <div style={{
-  position: 'absolute', bottom: -2, left: '50%', transform: 'translateX(-50%)',
-  fontFamily: 'var(--mono)', fontSize: '0.6rem', color: 'rgb(31, 186, 132)',
-  letterSpacing: '0.08em', pointerEvents: 'none', whiteSpace: 'nowrap',
-}}>
-  DRAG TO ROTATE
-</div>
+      <div style={{
+        position: 'absolute', bottom: -2, left: '50%', transform: 'translateX(-50%)',
+        fontFamily: 'var(--mono)', fontSize: '0.6rem', color: 'rgb(31, 186, 132)',
+        letterSpacing: '0.08em', pointerEvents: 'none', whiteSpace: 'nowrap',
+      }}>
+        DRAG TO ROTATE
+      </div>
     </div>
   );
 }

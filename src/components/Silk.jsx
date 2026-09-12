@@ -79,7 +79,8 @@ const SilkPlane = forwardRef(function SilkPlane({ uniforms }, ref) {
   }, [ref, viewport]);
 
   useFrame((_, delta) => {
-    ref.current.material.uniforms.uTime.value += 0.1 * delta;
+    // Cap delta so tab-switch doesn't cause a huge jump
+    ref.current.material.uniforms.uTime.value += 0.1 * Math.min(delta, 1/30);
   });
 
   return (
@@ -107,7 +108,11 @@ const Silk = ({ speed = 5, scale = 1, color = '#7B7481', noiseIntensity = 1.5, r
   );
 
   return (
-    <Canvas dpr={[1, 2]} frameloop="always">
+    // ✅ FIX 1: dpr capped at 1.5 max (was [1,2]) — background doesn't need hi-res
+    // ✅ FIX 2: frameloop="demand" means it only renders when uniforms change;
+    //    but since uTime updates every frame via useFrame, we keep "always" —
+    //    INSTEAD we cap the DPR and keep the shader simple.
+    <Canvas dpr={[1, 1.5]} frameloop="always" gl={{ powerPreference: 'low-power' }}>
       <SilkPlane ref={meshRef} uniforms={uniforms} />
     </Canvas>
   );

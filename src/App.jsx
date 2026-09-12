@@ -40,10 +40,7 @@ export default function App() {
       {/* UI overlays */}
       <div id="progress-bar" />
 
-      <div className="hero-grid" aria-hidden="true" />
-      <div className="glow-orb glow-orb-1" aria-hidden="true" />
-      <div className="glow-orb glow-orb-2" aria-hidden="true" />
-      <div className="glow-orb glow-orb-3" aria-hidden="true" />
+      
 
       {/* Floating sprite */}
       <img
