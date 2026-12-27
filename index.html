@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Samuel Salvatierra — Portfolio</title>
+    <meta name="description" content="Samuel Salvatierra is an IT student at NEUST who builds games, websites, mobile apps and interactive 3D. See the projects and try the live demos." />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- What people see when the link is shared -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://samymiyagi.github.io/sam-port/" />
+    <meta property="og:title" content="Samuel Salvatierra — Portfolio" />
+    <meta property="og:description" content="Games, websites, mobile apps and interactive 3D by an IT student at NEUST." />
+    <meta property="og:image" content="https://samymiyagi.github.io/sam-port/preview.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -12,24 +25,21 @@
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
 
-    <!-- Botpress MUST be here, before </body> -->
-    <script src="https://cdn.botpress.cloud/webchat/v2.2/inject.js"></script>
-    <script src="https://files.bpcontent.cloud/2025/01/26/01/20250126011735-53Z8P6QX.js"></script>
+    <!-- Botpress chat: added once the page is up and quiet, so it never holds up the first view.
+         The two files must run in this order. -->
+    <script>
+      addEventListener('load', () => {
+        const add = () => [
+          'https://cdn.botpress.cloud/webchat/v2.2/inject.js',
+          'https://files.bpcontent.cloud/2025/01/26/01/20250126011735-53Z8P6QX.js',
+        ].forEach((src) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = false;
+          document.body.append(s);
+        });
+        setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(add, { timeout: 3000 }) : add()), 2500);
+      });
+    </script>
   </body>
-
-<style>
-  /* Botpress responsive fix */
-  #bp-web-widget {
-    bottom: 1rem !important;
-    right: 5rem !important;
-  }
-  @media (max-width: 900px) {
-    #bp-web-widget {
-      bottom: 0.5rem !important;
-      right: 5.5rem !important;
-      transform: scale(0.85) !important;
-      transform-origin: bottom right !important;
-    }
-  }
-</style>
 </html>

@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({  
   plugins: [react()],
   base: process.env.VERCEL ? '/' : '/sam-port',
-  assetsInclude: ['**/*.glb'],
+  assetsInclude: ['**/*.glb', '**/*.hdr'],
   server: {
     host: true,
     port: 5173,

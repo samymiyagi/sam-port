@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecast | Cabanatuan School Heat Advisory</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="forecast">
+<div id="top"></div>
+<section class="band forecast-band">
+  <span class="chip light">Heat forecast</span>
+  <div class="now lv-none" id="now">
+    <div class="now-main">
+      <h1>Current conditions - Cabanatuan</h1>
+      <p class="now-lv" id="nowLv">--</p>
+      <p class="now-msg" id="nowMsg"></p>
+    </div>
+    <div class="now-stats">
+      <div><small>Humidity</small><strong id="nowHum">--</strong></div>
+      <div><small>Heat index</small><strong id="nowHi">--</strong></div>
+    </div>
+  </div>
+</section>
+<h2 class="section-title">Upcoming forecast</h2>
+<section class="fc-card">
+  <div class="table-scroll">
+    <table class="fc">
+      <thead><tr><th>Day</th><th>Peak heat index</th><th>Danger hours</th><th class="risk">Suspension risk</th><th>Suggested</th></tr></thead>
+      <tbody id="days"></tbody>
+    </table>
+  </div>
+</section>
+<p class="fc-note">Danger hours are the school hours (6 am to 5 pm) when the heat index reaches the Danger level.</p>
+<div id="foot"></div>
+<script src="demo-api.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

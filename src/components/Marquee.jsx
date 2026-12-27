@@ -1,6 +1,6 @@
 const ITEMS = [
   'HTML','CSS','JavaScript','Python','Unity','C#','C++',
-  'MySQL','Git','Pygame','Tkinter','NEUST','BSIT','2025',
+  'MySQL','Git','Pygame','Tkinter','NEUST','BSIT', String(new Date().getFullYear()),
 ];
 
 // Quadruple for seamless loop

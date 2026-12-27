@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classrooms | Cabanatuan School Heat Advisory</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="classrooms">
+<div id="top"></div>
+<section class="band">
+  <h1>Classrooms</h1>
+  <p id="updated">Heat index per room, hottest first.</p>
+</section>
+<div class="filters" id="filters"></div>
+<section class="board">
+  <div class="table-scroll">
+    <table class="rooms">
+      <thead><tr><th>Room</th><th>Level</th><th>Heat index</th><th>Air</th><th>Humidity</th><th>Class mode</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="board-foot" id="moreWrap" hidden><button class="btn more" id="more" type="button">See More</button></div>
+</section>
+<div id="foot"></div>
+<script src="demo-api.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,105 +1,127 @@
-const skills = [
+import { useState } from 'react';
+import SectionHeader from './SectionHeader';
+import idleGif from '../assets/idle1.gif';
+
+const devicon = (name, variant = 'original') =>
+  `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${name}/${name}-${variant}.svg`;
+
+// Project anchors live in Projects.jsx as id="project-<id>"
+const P = {
+  fittech:   { label: 'FitTech',        href: '#project-fittech' },
+  ivory:     { label: 'Ivory',          href: '#project-ivory' },
+  wrongWake: { label: 'Wrong Wake',     href: '#project-wrong-wake' },
+  cave:      { label: '1000 Meters Down A Cave', href: '#project-roblox-cave' },
+  unity2d:   { label: '2D Indie Game',  href: '#project-unity-2d' },
+  heat:      { label: 'Heat Advisory',  href: '#project-heat-advisory' },
+  valorant:  { label: 'Agent Explorer', href: '#project-valorant-agents' },
+  neust:     { label: 'NEUST Seal',     href: '#project-neust-seal' },
+  cafe:      { label: 'Isometric Café', href: '#project-cafe' },
+  japan:     { label: 'Japan House',    href: '#project-japan-house' },
+  viewer:    { label: 'Terrarium',      href: '#project-terrarium' },
+  site:      { label: 'this portfolio', href: '#hero' },
+};
+
+const groups = [
   {
-    name: 'HTML / CSS / JS',
-    sub: 'Frontend Web',
-    level: '80%',
-    delay: 'reveal-delay-1',
-    icon: (
-      <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-        <polyline points="14 2 14 8 20 8"/>
-        <line x1="16" y1="13" x2="8" y2="13"/>
-        <line x1="16" y1="17" x2="8" y2="17"/>
-      </svg>
-    ),
+    title: 'Languages',
+    items: [
+      { name: 'HTML & CSS', icon: devicon('html5'),      used: [P.fittech, P.site] },
+      { name: 'JavaScript', icon: devicon('javascript'), used: [P.ivory, P.heat, P.site] },
+      { name: 'TypeScript', icon: devicon('typescript'), used: [P.valorant] },
+      { name: 'Python',     icon: devicon('python'),     used: [P.heat] },
+      { name: 'C#',         icon: devicon('csharp'),     used: [P.wrongWake, P.unity2d] },
+      { name: 'Luau',       icon: devicon('luau'),       used: [P.cave] },
+      { name: 'PHP',        icon: devicon('php'),        used: [P.fittech] },
+      { name: 'Java',       icon: devicon('java'),       used: [P.fittech] },
+      { name: 'C++',        icon: devicon('cplusplus'),  note: 'Systems programming' },
+    ],
   },
   {
-    name: 'Python',
-    sub: 'GUI · Games',
-    level: '75%',
-    delay: 'reveal-delay-2',
-    icon: (
-      <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="10"/>
-        <line x1="2" y1="12" x2="22" y2="12"/>
-        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-      </svg>
-    ),
+    title: 'Frameworks & engines',
+    items: [
+      { name: 'Unity',              icon: devicon('unity'), invert: true, used: [P.wrongWake, P.unity2d] },
+      { name: 'Roblox Studio',      mono: 'Rb', used: [P.cave] },
+      { name: 'React / React Native', icon: devicon('react'), used: [P.ivory, P.site] },
+      { name: 'Angular & Ionic',    icon: devicon('angular'), used: [P.valorant] },
+      { name: 'FastAPI',            icon: devicon('fastapi'), used: [P.heat] },
+      { name: 'Three.js',           icon: devicon('threejs'), invert: true, used: [P.neust, P.cafe, P.japan, P.viewer] },
+      { name: 'JavaFX',             mono: 'FX', used: [P.fittech] },
+      { name: 'Tkinter',            mono: 'Tk', note: 'Desktop GUI apps' },
+      { name: 'Pygame',             mono: 'Pg', note: '2D games' },
+    ],
   },
   {
-    name: 'Unity / C#',
-    sub: '2D · 3D · Horror',
-    level: '70%',
-    delay: 'reveal-delay-3',
-    icon: (
-      <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-        <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-        <polyline points="2 17 12 22 22 17"/>
-        <polyline points="2 12 12 17 22 12"/>
-      </svg>
-    ),
-  },
-  {
-    name: 'C++',
-    sub: 'Systems Programming',
-    level: '65%',
-    delay: 'reveal-delay-1',
-    icon: (
-      <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-        <polyline points="16 18 22 12 16 6"/>
-        <polyline points="8 6 2 12 8 18"/>
-      </svg>
-    ),
-  },
-  {
-    name: 'MySQL',
-    sub: 'Databases',
-    level: '60%',
-    delay: 'reveal-delay-2',
-    icon: (
-      <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-        <ellipse cx="12" cy="5" rx="9" ry="3"/>
-        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
-        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
-      </svg>
-    ),
-  },
-  {
-    name: 'Git / GitHub',
-    sub: 'Version Control',
-    level: '55%',
-    delay: 'reveal-delay-3',
-    icon: (
-      <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
-        <line x1="8" y1="21" x2="16" y2="21"/>
-        <line x1="12" y1="17" x2="12" y2="21"/>
-      </svg>
-    ),
+    title: 'Data & tools',
+    items: [
+      { name: 'MySQL',        icon: devicon('mysql'),    used: [P.fittech] },
+      { name: 'Supabase',     icon: devicon('supabase'), used: [P.ivory] },
+      { name: 'Expo',         icon: devicon('expo'), invert: true, used: [P.ivory] },
+      { name: 'Git & GitHub', icon: devicon('git'),      note: 'Version control' },
+      { name: 'Vite',         icon: devicon('vitejs'),   used: [P.site] },
+    ],
   },
 ];
+
+function SkillLogo({ item }) {
+  const [failed, setFailed] = useState(false);
+  const fallback = item.mono ?? item.name.slice(0, 2);
+
+  return (
+    <span className={`skill-logo${item.invert ? ' invert' : ''}`} aria-hidden="true">
+      {item.icon && !failed ? (
+        <img src={item.icon} alt="" loading="lazy" onError={() => setFailed(true)} />
+      ) : (
+        <span className="mono-fallback">{fallback}</span>
+      )}
+    </span>
+  );
+}
 
 export default function Skills() {
   return (
     <section id="skills">
       <div className="wrap">
-        <div className="reveal">
-          <p className="section-label">Tech Stack</p>
-          <h2 className="section-title">Skills</h2>
-        </div>
-        <div className="skills-grid">
-          {skills.map((s) => (
-            <div
-              key={s.name}
-              className={`skill-card reveal ${s.delay}`}
-              style={{ '--skill-level': s.level }}
-            >
-              <div className="skill-card-icon">{s.icon}</div>
-              <div className="skill-card-name">{s.name}</div>
-              <div className="skill-card-sub">{s.sub}</div>
-              <div className="skill-bar-wrap">
-                <div className="skill-bar" />
+        <SectionHeader
+          index="02"
+          label="Tech stack"
+          title="Skills & tools"
+          accent={['tools']}
+          desc="What I build with, and where you can see it in action."
+          sprite={idleGif}
+        />
+
+        <div className="skills-groups stagger">
+          {groups.map((g, gi) => (
+            <div className="skill-group stagger-item" style={{ '--i': gi }} key={g.title}>
+              <div className="sg-head">
+                <h3 className="sg-title">{g.title}</h3>
+                <span className="sg-count">{String(g.items.length).padStart(2, '0')}</span>
               </div>
+              <ul>
+                {g.items.map((item) => (
+                  <li className="skill-row" key={item.name}>
+                    <SkillLogo item={item} />
+                    <div className="skill-info">
+                      <div className="skill-name">{item.name}</div>
+                      <div className="skill-used">
+                        {item.used ? (
+                          <>
+                            Used in{' '}
+                            {item.used.map((u, idx) => (
+                              <span key={u.label}>
+                                <a href={u.href}>{u.label}</a>
+                                {idx < item.used.length - 1 && ', '}
+                              </span>
+                            ))}
+                          </>
+                        ) : (
+                          item.note
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>

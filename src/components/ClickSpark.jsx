@@ -14,32 +14,6 @@ const ClickSpark = ({
   const sparksRef = useRef([]);
   const animIdRef = useRef(null);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const parent = canvas.parentElement;
-    if (!parent) return;
-    let resizeTimeout;
-    const resizeCanvas = () => {
-      const { width, height } = parent.getBoundingClientRect();
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-    };
-    const handleResize = () => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(resizeCanvas, 100);
-    };
-    const ro = new ResizeObserver(handleResize);
-    ro.observe(parent);
-    resizeCanvas();
-    return () => {
-      ro.disconnect();
-      clearTimeout(resizeTimeout);
-    };
-  }, []);
-
   const easeFunc = useCallback(
     t => {
       switch (easing) {
@@ -85,8 +59,9 @@ const ClickSpark = ({
       if (sparksRef.current.length > 0) {
         animIdRef.current = requestAnimationFrame(draw);
       } else {
-        // No more sparks — stop the loop entirely
+        // No more sparks: stop the loop and free the canvas
         animIdRef.current = null;
+        canvas.width = canvas.height = 0;
       }
     };
 
@@ -106,9 +81,13 @@ const ClickSpark = ({
   const handleClick = e => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    // The canvas covers the screen, not the whole page, and only exists while sparks fly
+    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    const x = e.clientX;
+    const y = e.clientY;
     const now = performance.now();
     const newSparks = Array.from({ length: sparkCount }, (_, i) => ({
       x, y,
@@ -124,8 +103,7 @@ const ClickSpark = ({
       <canvas
         ref={canvasRef}
         style={{
-          width: '100%', height: '100%', display: 'block',
-          userSelect: 'none', position: 'absolute',
+          display: 'block', userSelect: 'none', position: 'fixed',
           top: 0, left: 0, pointerEvents: 'none', zIndex: 9999
         }}
       />

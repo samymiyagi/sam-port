@@ -1,5 +1,9 @@
 import { useEffect } from 'react';
 
+// Adds `.visible` to reveal targets the first time they enter the viewport.
+// Targets: .reveal (fade-up blocks), .sh (section headers), .stagger (parents of .stagger-item)
+const SELECTOR = '.reveal, .sh, .stagger';
+
 export function useScrollReveal() {
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -11,18 +15,16 @@ export function useScrollReveal() {
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
     );
 
-    // Small delay so elements are in the DOM
-    const timer = setTimeout(() => {
-      document.querySelectorAll('.reveal, .skill-card').forEach((el) =>
-        observer.observe(el)
-      );
-    }, 100);
+    // Wait a frame so every section has rendered
+    const raf = requestAnimationFrame(() => {
+      document.querySelectorAll(SELECTOR).forEach((el) => observer.observe(el));
+    });
 
     return () => {
-      clearTimeout(timer);
+      cancelAnimationFrame(raf);
       observer.disconnect();
     };
   }, []);

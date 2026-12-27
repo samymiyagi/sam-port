@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home | Cabanatuan School Heat Advisory</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+<div id="top"></div>
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-text">
+    <h1>Beat the heat, protect every student</h1>
+    <p>Live heat index per classroom, with a recommended action for the school.</p>
+    <a class="btn" href="#level">See heat level now</a>
+  </div>
+  <img class="hero-logo" src="hero-logo.png" alt="A thermometer in front of a blazing sun">
+</section>
+<section class="level-row">
+  <article class="card lv-none" id="level">
+    <span class="chip">Current level</span>
+    <h2 class="big" id="lvName">Loading...</h2>
+    <hr class="rule">
+    <div class="facts">
+      <div><h3>Hottest room:</h3><p id="lvRoom">--</p></div>
+      <div><h3>Heat index:</h3><p id="lvHi">--</p></div>
+    </div>
+  </article>
+  <article class="card mode-card">
+    <h3 class="mode-label">Class mode:</h3>
+    <p class="mode-name" id="lvMode">--</p>
+    <ul id="lvActions"></ul>
+  </article>
+</section>
+<h3 class="scale-title">Heat Level Scale:</h3>
+<div id="scale" class="scale"></div>
+<div id="foot"></div>
+<script src="demo-api.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

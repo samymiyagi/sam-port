@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Original 3D downloads (the site uses the smaller copies in src/assets/models)
+/*.glb
