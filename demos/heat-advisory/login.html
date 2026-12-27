@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff log in | Cabanatuan School Heat Advisory</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="login">
+<div id="top"></div>
+<div class="login-wrap">
+  <div class="login">
+    <div class="login-art" role="img" aria-label="Login artwork"></div>
+    <form class="login-form" id="loginForm">
+      <h1>Welcome</h1>
+      <p class="sub">Sign in to allocated account</p>
+      <label>Username<input id="user" required autocomplete="username" placeholder="Enter username"></label>
+      <label><span id="passLabel">Password</span>
+        <span class="pass-wrap">
+          <input id="pass" type="password" required autocomplete="current-password" placeholder="Enter password" aria-labelledby="passLabel">
+          <button type="button" class="eye" id="togglePass" aria-label="Show password">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>
+          </button>
+        </span>
+      </label>
+      <button class="btn navy" type="submit">Sign In</button>
+    </form>
+  </div>
+</div>
+<div id="foot"></div>
+<script src="demo-api.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

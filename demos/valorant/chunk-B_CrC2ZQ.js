@@ -1,0 +1,1 @@
+import{mt as at,pt as J}from"./main-OSUG2MXO.js";export{at as createGesture};
